@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی صدای معکوس</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #111318;
+    --surface: #1c1f27;
+    --surface2: #252931;
+    --accent: #7c6fff;
+    --accent2: #b09fff;
+    --green: #3ecf74;
+    --red: #e05555;
+    --yellow: #f5c842;
+    --text: #eef0f6;
+    --muted: #7a7f94;
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px 48px;
+  }
+
+  .app { width: 100%; max-width: 500px; }
+
+  /* SCREENS */
+  .screen { display: none; flex-direction: column; gap: 20px; }
+  .screen.active { display: flex; }
+
+  /* HEADER */
+  .logo {
+    text-align: center;
+    padding: 12px 0 4px;
+  }
+  .logo-icon { font-size: 2.6rem; }
+  .logo-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent2);
+    letter-spacing: -0.5px;
+    margin-top: 4px;
+  }
+  .logo-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+  }
+
+  /* INPUTS */
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1.5px solid #2e323e;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .group-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .group-row input:first-child { flex: 2; }
+  .group-row input:last-of-type { flex: 1; min-width: 70px; }
+  .remove-btn {
+    background: #2a1f1f;
+    border: none;
+    color: var(--red);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .remove-btn:hover { background: #3d2020; }
+
+  /* BUTTONS */
+  .btn {
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s, filter 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+
+  .btn-primary { background: var(--accent); color: white; width: 100%; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid #2e323e;
+    color: var(--muted);
+    width: 100%;
+  }
+  .btn-outline:hover { border-color: #555; color: var(--text); }
+  .btn-green { background: var(--green); color: #0a1f14; width: 100%; }
+  .btn-red-soft { background: #2a1414; border: 1.5px solid var(--red); color: var(--red); flex: 1; }
+  .btn-green-soft { background: #0f2a1a; border: 1.5px solid var(--green); color: var(--green); flex: 1; }
+  .btn-sm {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    border-radius: 10px;
+  }
+  .btn-purple-soft { background: #1e1a3a; border: 1.5px solid var(--accent); color: var(--accent2); flex: 1; }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* STEP INDICATOR */
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    align-self: center;
+  }
+  .step-badge span { color: var(--accent2); font-weight: 700; }
+
+  /* RECORD SECTION */
+  .rec-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    justify-content: center;
+    min-height: 24px;
+  }
+  .rec-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: pulse 1s infinite;
+    display: none;
+  }
+  .rec-dot.active { display: block; }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .audio-player {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .audio-player audio { display: none; }
+  .play-pause-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: filter 0.15s;
+  }
+  .play-pause-btn:hover { filter: brightness(1.15); }
+  .audio-label { font-size: 0.88rem; color: var(--muted); }
+  .audio-label strong { color: var(--text); display: block; }
+
+  /* GROUP TAG */
+  .group-tag {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .group-tag-0 { background: #1e1a3a; color: var(--accent2); }
+  .group-tag-1 { background: #1a2e1a; color: var(--green); }
+  .group-tag-2 { background: #2e1a1a; color: #ff9999; }
+  .group-tag-3 { background: #2e2a10; color: var(--yellow); }
+
+  /* SCOREBOARD */
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--surface2);
+    border-radius: 12px;
+    gap: 10px;
+  }
+  .score-row.winner-row {
+    background: #1e1a3a;
+    border: 1.5px solid var(--accent);
+  }
+  .score-name { font-weight: 700; font-size: 1.05rem; }
+  .score-pts { font-size: 1.3rem; font-weight: 900; color: var(--accent2); }
+
+  /* WAVEFORM ANIMATION */
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 28px;
+    justify-content: center;
+  }
+  .wave-bar {
+    width: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: wave 0.8s ease-in-out infinite;
+  }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.15s; }
+  @keyframes wave {
+    0%,100% { height: 6px; }
+    50% { height: 22px; }
+  }
+  .waveform.idle .wave-bar { animation: none; height: 6px; }
+
+  /* RESULT FLASH */
+  .result-flash {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 100;
+    transition: opacity 0.2s;
+  }
+  .result-flash.show { opacity: 1; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: #2e323e;
+    border-radius: 1px;
+  }
+
+  .row-btns { display: flex; gap: 10px; }
+  .text-center { text-align: center; }
+  .text-muted { color: var(--muted); font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══════════ SCREEN 1: SETUP ══════════ -->
+  <div class="screen active" id="s-setup">
+    <div class="logo">
+      <div class="logo-icon">🔊</div>
+      <div class="logo-title">بازی صدای معکوس</div>
+      <div class="logo-sub">ضبط کن · برعکس کن · حدس بزن</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">گروه‌ها</div>
+      <div id="groups-list"></div>
+      <button class="btn btn-outline" onclick="addGroupField()">+ اضافه کردن گروه</button>
+    </div>
+
+    <button class="btn btn-primary" onclick="goToRecord()">
+      <span>بریم ضبط کنیم</span> 🎙️
+    </button>
+  </div>
+
+  <!-- ══════════ SCREEN 2: RECORDING ══════════ -->
+  <div class="screen" id="s-record">
+    <div class="logo">
+      <div class="logo-icon">🎙️</div>
+      <div class="logo-title">ضبط ویس‌ها</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="rec-progress" style="width:0%"></div>
+    </div>
+
+    <div class="step-badge" id="rec-step-badge">
+      ویس <span id="rec-step-num">1</span> از <span id="rec-step-total">?</span>
+    </div>
+
+    <div class="card">
+      <div id="rec-group-tag"></div>
+      <div style="font-size:1.15rem; font-weight:700;" id="rec-voice-label"></div>
+      <div class="text-muted" id="rec-hint">دکمه زیر رو نگه‌دار و بخون</div>
+
+      <div class="waveform idle" id="waveform">
+        <div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+
+      <div class="rec-indicator">
+        <div class="rec-dot" id="rec-dot"></div>
+        <span id="rec-status">آماده</span>
+      </div>
+
+      <button class="btn btn-primary" id="rec-btn"
+        onmousedown="startRec()" onmouseup="stopRec()"
+        ontouchstart="startRec(event)" ontouchend="stopRec(event)">
+        🔴 نگه‌دار و بخون
+      </button>
+
+      <div id="rec-preview-wrap" style="display:none">
+        <div class="divider"></div>
+        <div class="audio-player" id="rec-player">
+          <button class="play-pause-btn" onclick="togglePlay('rec-audio', this)">▶</button>
+          <audio id="rec-audio"></audio>
+          <div class="audio-label"><strong>پیش‌نمایش</strong>پخش کن ببین درسته؟</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-btns">
+      <button class="btn btn-red-soft btn-sm" id="rec-redo-btn" style="display:none" onclick="redoRec()">🔁 دوباره</button>
+      <button class="btn btn-primary" id="rec-next-btn" style="display:none" onclick="nextRecording()">ذخیره و بعدی ←</button>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 3: PROCESSING ══════════ -->
+  <div class="screen" id="s-process">
+    <div class="logo">
+      <div class="logo-icon">⚙️</div>
+      <div class="logo-title">در حال معکوس کردن…</div>
+      <div class="logo-sub" id="process-status">لطفاً صبر کن</div>
+    </div>
+    <div class="card" style="align-items:center; padding:30px 20px">
+      <div class="waveform" id="process-wave">
+        <div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+      <div class="text-muted" id="process-counter">۰ / ۰</div>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 4: GAME ══════════ -->
+  <div class="screen" id="s-game">
+    <div class="progress-wrap">
+      <div class="progress-bar" id="game-progress" style="width:0%"></div>
+    </div>
+
+    <div class="step-badge" id="game-step-badge">
+      دور <span id="game-step-num">1</span> از <span id="game-step-total">?</span>
+    </div>
+
+    <!-- Who's playing -->
+    <div class="card" style="align-items:center; gap:8px">
+      <div id="game-group-tag"></div>
+      <div style="font-size:1.3rem; font-weight:900;" id="game-group-name"></div>
+    </div>
+
+    <!-- Reversed audio to listen -->
+    <div class="card">
+      <div class="card-title">🔊 ویس معکوس — گوش بده</div>
+      <div class="audio-player">
+        <button class="play-pause-btn" onclick="togglePlay('game-rev-audio', this)">▶</button>
+        <audio id="game-rev-audio"></audio>
+        <div class="audio-label"><strong>ویس معکوس شده</strong>چی میگه؟</div>
+      </div>
+    </div>
+
+    <!-- Group records their guess -->
+    <div class="card" id="guess-section">
+      <div class="card-title">🎤 نوبت توئه — بخون!</div>
+      <div class="text-muted">صدات رو ضبط کن، بعد معکوس و پخشش کن</div>
+
+      <div class="waveform idle" id="guess-waveform">
+        <div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+      <div class="rec-indicator">
+        <div class="rec-dot" id="guess-rec-dot"></div>
+        <span id="guess-rec-status">آماده برای ضبط</span>
+      </div>
+
+      <button class="btn btn-primary" id="guess-rec-btn"
+        onmousedown="startGuessRec()" onmouseup="stopGuessRec()"
+        ontouchstart="startGuessRec(event)" ontouchend="stopGuessRec(event)">
+        🔴 نگه‌دار و بخون
+      </button>
+
+      <div id="guess-preview-wrap" style="display:none">
+        <div class="divider"></div>
+        <div class="row-btns">
+          <button class="btn btn-purple-soft btn-sm" onclick="togglePlay('guess-rev-audio', this)">▶ پخش معکوس</button>
+          <audio id="guess-rev-audio"></audio>
+          <button class="btn btn-outline btn-sm" onclick="redoGuess()">🔁 دوباره</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Correct / Wrong -->
+    <div id="verdict-section" style="display:none">
+      <div class="row-btns">
+        <button class="btn btn-red-soft" onclick="verdict(false)">❌ غلط</button>
+        <button class="btn btn-green-soft" onclick="verdict(true)">✅ درست</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 5: RESULTS ══════════ -->
+  <div class="screen" id="s-result">
+    <div class="logo">
+      <div class="logo-icon">🏆</div>
+      <div class="logo-title">نتایج</div>
+    </div>
+    <div id="scoreboard"></div>
+    <button class="btn btn-primary" onclick="resetAll()">🔄 بازی جدید</button>
+  </div>
+
+</div>
+
+<!-- Result flash overlay -->
+<div class="result-flash" id="result-flash"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let groups = [];         // [{name, voiceCount}]
+let recordings = [];     // [{ groupIdx, voiceIdx, original: ArrayBuffer }]
+let reversed = [];       // [{ groupIdx, voiceIdx, url: blobUrl }]
+let scores = [];         // per group
+
+// Recording phase
+let recIndex = 0;        // which recording we're on
+let totalRecs = 0;
+let recPlan = [];        // [{groupIdx, voiceIdx, label}] flat list
+
+// Game phase
+let turnIndex = 0;       // current turn (interleaved)
+let gamePlan = [];       // [{groupIdx, voiceIdx, revUrl}] interleaved
+let guessAudioBuffer = null;
+
+let mediaRecorder = null;
+let recChunks = [];
+let isRecording = false;
+
+// ══════════════════════════════════════════
+//  SETUP SCREEN
+// ══════════════════════════════════════════
+function addGroupField(name='', count=3) {
+  const list = document.getElementById('groups-list');
+  const idx = list.children.length;
+  const row = document.createElement('div');
+  row.className = 'group-row';
+  row.innerHTML = `
+    <input type="text" placeholder="نام گروه ${idx+1}" value="${name}" />
+    <input type="number" min="1" max="20" value="${count}" title="تعداد ویس" />
+    <button class="remove-btn" onclick="this.parentElement.remove()">✕</button>
+  `;
+  list.appendChild(row);
+}
+addGroupField('گروه ۱');
+addGroupField('گروه ۲');
+
+function goToRecord() {
+  const rows = document.querySelectorAll('#groups-list .group-row');
+  groups = [];
+  rows.forEach(r => {
+    const name = r.querySelectorAll('input')[0].value.trim();
+    const cnt  = parseInt(r.querySelectorAll('input')[1].value) || 1;
+    if (name) groups.push({ name, voiceCount: cnt });
+  });
+  if (groups.length < 2) { alert('حداقل ۲ گروه وارد کن!'); return; }
+
+  // Build recording plan: group 0 all voices, then group 1 all, ...
+  recPlan = [];
+  groups.forEach((g, gi) => {
+    for (let v = 0; v < g.voiceCount; v++) {
+      recPlan.push({ groupIdx: gi, voiceIdx: v+1, label: `${g.name} — ویس ${v+1}` });
+    }
+  });
+  totalRecs = recPlan.length;
+  recordings = [];
+  recIndex = 0;
+  scores = groups.map(() => 0);
+
+  showScreen('s-record');
+  setupRecStep();
+}
+
+// ══════════════════════════════════════════
+//  RECORDING PHASE
+// ══════════════════════════════════════════
+function setupRecStep() {
+  const step = recPlan[recIndex];
+  document.getElementById('rec-step-num').textContent   = recIndex + 1;
+  document.getElementById('rec-step-total').textContent = totalRecs;
+  document.getElementById('rec-progress').style.width   = ((recIndex/totalRecs)*100)+'%';
+
+  const tagEl = document.getElementById('rec-group-tag');
+  tagEl.innerHTML = `<span class="group-tag group-tag-${step.groupIdx % 4}">${groups[step.groupIdx].name}</span>`;
+  document.getElementById('rec-voice-label').textContent = `ویس شماره ${step.voiceIdx}`;
+
+  document.getElementById('rec-preview-wrap').style.display = 'none';
+  document.getElementById('rec-next-btn').style.display  = 'none';
+  document.getElementById('rec-redo-btn').style.display  = 'none';
+  document.getElementById('rec-status').textContent      = 'آماده';
+  setWaveform('waveform', false);
+  recChunks = [];
+}
+
+async function startRec(e) {
+  if (e) e.preventDefault();
+  if (isRecording) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => recChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      handleRecStop();
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    document.getElementById('rec-dot').classList.add('active');
+    document.getElementById('rec-status').textContent = 'در حال ضبط…';
+    setWaveform('waveform', true);
+  } catch(err) {
+    alert('دسترسی به میکروفون رد شد. لطفاً مجوز بده.');
+  }
+}
+
+function stopRec(e) {
+  if (e) e.preventDefault();
+  if (!isRecording || !mediaRecorder) return;
+  mediaRecorder.stop();
+  isRecording = false;
+  document.getElementById('rec-dot').classList.remove('active');
+  document.getElementById('rec-status').textContent = 'ضبط شد ✓';
+  setWaveform('waveform', false);
+}
+
+async function handleRecStop() {
+  const blob = new Blob(recChunks, { type: 'audio/webm' });
+  const url  = URL.createObjectURL(blob);
+  document.getElementById('rec-audio').src = url;
+  document.getElementById('rec-preview-wrap').style.display = 'block';
+  document.getElementById('rec-next-btn').style.display = 'block';
+  document.getElementById('rec-redo-btn').style.display  = 'block';
+
+  // Store arrayBuffer for reversal
+  const buf = await blob.arrayBuffer();
+  recPlan[recIndex]._buffer = buf;
+}
+
+function redoRec() {
+  document.getElementById('rec-preview-wrap').style.display = 'none';
+  document.getElementById('rec-next-btn').style.display  = 'none';
+  document.getElementById('rec-redo-btn').style.display  = 'none';
+  document.getElementById('rec-status').textContent = 'آماده';
+  setWaveform('waveform', false);
+}
+
+function nextRecording() {
+  recordings.push({ ...recPlan[recIndex] });
+  recIndex++;
+  if (recIndex >= totalRecs) {
+    startProcessing();
+  } else {
+    setupRecStep();
+  }
+}
+
+// ══════════════════════════════════════════
+//  PROCESSING (REVERSE)
+// ══════════════════════════════════════════
+async function startProcessing() {
+  showScreen('s-process');
+  reversed = [];
+  const total = recordings.length;
+
+  for (let i = 0; i < total; i++) {
+    document.getElementById('process-status').textContent = `معکوس کردن ویس ${i+1} از ${total}…`;
+    document.getElementById('process-counter').textContent = `${i} / ${total}`;
+
+    const item = recPlan[i];
+    const revUrl = await reverseAudio(item._buffer);
+    reversed.push({
+      groupIdx: item.groupIdx,
+      voiceIdx: item.voiceIdx,
+      revUrl
+    });
+  }
+
+  document.getElementById('process-status').textContent = 'آماده‌ست! 🎉';
+  document.getElementById('process-counter').textContent = `${total} / ${total}`;
+
+  // Build interleaved game plan
+  buildGamePlan();
+  setTimeout(() => startGame(), 800);
+}
+
+async function reverseAudio(arrayBuffer) {
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const decoded  = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+  const numCh    = decoded.numberOfChannels;
+  const length   = decoded.length;
+  const rate     = decoded.sampleRate;
+
+  const reversed = audioCtx.createBuffer(numCh, length, rate);
+  for (let ch = 0; ch < numCh; ch++) {
+    const src  = decoded.getChannelData(ch);
+    const dest = reversed.getChannelData(ch);
+    for (let i = 0; i < length; i++) dest[i] = src[length - 1 - i];
+  }
+
+  const offCtx = new OfflineAudioContext(numCh, length, rate);
+  const src    = offCtx.createBufferSource();
+  src.buffer   = reversed;
+  src.connect(offCtx.destination);
+  src.start(0);
+  const rendered = await offCtx.startRendering();
+
+  return bufferToUrl(rendered);
+}
+
+function bufferToUrl(audioBuffer) {
+  const numCh  = audioBuffer.numberOfChannels;
+  const length = audioBuffer.length;
+  const rate   = audioBuffer.sampleRate;
+  const bitsPerSample = 16;
+  const byteRate = rate * numCh * bitsPerSample / 8;
+  const blockAlign = numCh * bitsPerSample / 8;
+  const dataSize = length * blockAlign;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view   = new DataView(buffer);
+
+  function writeStr(offset, str) {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset+i, str.charCodeAt(i));
+  }
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numCh, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitsPerSample, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  let offset = 44;
+  for (let i = 0; i < length; i++) {
+    for (let ch = 0; ch < numCh; ch++) {
+      const s = Math.max(-1, Math.min(1, audioBuffer.getChannelData(ch)[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      offset += 2;
+    }
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
+
+// ══════════════════════════════════════════
+//  GAME PHASE
+// ══════════════════════════════════════════
+function buildGamePlan() {
+  // Interleave: voice 1 of all groups, voice 2 of all groups, ...
+  const maxVoices = Math.max(...groups.map(g => g.voiceCount));
+  gamePlan = [];
+  for (let v = 0; v < maxVoices; v++) {
+    groups.forEach((g, gi) => {
+      if (v < g.voiceCount) {
+        const rev = reversed.find(r => r.groupIdx === gi && r.voiceIdx === v+1);
+        if (rev) gamePlan.push({ groupIdx: gi, voiceIdx: v+1, revUrl: rev.revUrl });
+      }
+    });
+  }
+  turnIndex = 0;
+}
+
+function startGame() {
+  showScreen('s-game');
+  document.getElementById('game-step-total').textContent = gamePlan.length;
+  setupGameTurn();
+}
+
+function setupGameTurn() {
+  const turn = gamePlan[turnIndex];
+  const group = groups[turn.groupIdx];
+
+  document.getElementById('game-step-num').textContent = turnIndex + 1;
+  document.getElementById('game-progress').style.width = ((turnIndex/gamePlan.length)*100)+'%';
+
+  const tagEl = document.getElementById('game-group-tag');
+  tagEl.innerHTML = `<span class="group-tag group-tag-${turn.groupIdx % 4}">${group.name}</span>`;
+  document.getElementById('game-group-name').textContent = `نوبت ${group.name}`;
+
+  // Reversed audio
+  document.getElementById('game-rev-audio').src = turn.revUrl;
+
+  // Reset guess section
+  document.getElementById('guess-preview-wrap').style.display = 'none';
+  document.getElementById('verdict-section').style.display = 'none';
+  document.getElementById('guess-rec-status').textContent = 'آماده برای ضبط';
+  document.getElementById('guess-rec-dot').classList.remove('active');
+  setWaveform('guess-waveform', false);
+  guessAudioBuffer = null;
+}
+
+// Guess recording
+async function startGuessRec(e) {
+  if (e) e.preventDefault();
+  if (isRecording) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = ev => recChunks.push(ev.data);
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      handleGuessStop();
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    document.getElementById('guess-rec-dot').classList.add('active');
+    document.getElementById('guess-rec-status').textContent = 'در حال ضبط…';
+    setWaveform('guess-waveform', true);
+  } catch(err) {
+    alert('دسترسی به میکروفون رد شد.');
+  }
+}
+
+function stopGuessRec(e) {
+  if (e) e.preventDefault();
+  if (!isRecording || !mediaRecorder) return;
+  mediaRecorder.stop();
+  isRecording = false;
+  document.getElementById('guess-rec-dot').classList.remove('active');
+  document.getElementById('guess-rec-status').textContent = 'ضبط شد ✓';
+  setWaveform('guess-waveform', false);
+}
+
+async function handleGuessStop() {
+  const blob = new Blob(recChunks, { type: 'audio/webm' });
+  const buf  = await blob.arrayBuffer();
+  const revUrl = await reverseAudio(buf);
+
+  document.getElementById('guess-rev-audio').src = revUrl;
+  document.getElementById('guess-preview-wrap').style.display = 'block';
+  document.getElementById('verdict-section').style.display = 'block';
+}
+
+function redoGuess() {
+  document.getElementById('guess-preview-wrap').style.display = 'none';
+  document.getElementById('verdict-section').style.display = 'none';
+  document.getElementById('guess-rec-status').textContent = 'آماده برای ضبط';
+  setWaveform('guess-waveform', false);
+}
+
+function verdict(correct) {
+  const turn = gamePlan[turnIndex];
+  if (correct) scores[turn.groupIdx]++;
+  flashResult(correct);
+  setTimeout(() => {
+    turnIndex++;
+    if (turnIndex >= gamePlan.length) {
+      showResults();
+    } else {
+      setupGameTurn();
+    }
+  }, 900);
+}
+
+function flashResult(correct) {
+  const el = document.getElementById('result-flash');
+  el.textContent = correct ? '✅' : '❌';
+  el.style.background = correct ? 'rgba(62,207,116,0.25)' : 'rgba(224,85,85,0.25)';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 800);
+}
+
+// ══════════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════════
+function showResults() {
+  showScreen('s-result');
+  const sorted = [...groups.map((g,i) => ({ name: g.name, score: scores[i], idx: i }))]
+    .sort((a,b) => b.score - a.score);
+
+  const board = document.getElementById('scoreboard');
+  board.innerHTML = '';
+  sorted.forEach((g, rank) => {
+    const row = document.createElement('div');
+    row.className = 'score-row' + (rank === 0 ? ' winner-row' : '');
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        ${rank === 0 ? '<span style="font-size:1.4rem">🏆</span>' : `<span class="group-tag group-tag-${g.idx % 4}">#${rank+1}</span>`}
+        <span class="score-name">${g.name}</span>
+      </div>
+      <span class="score-pts">${g.score} امتیاز</span>
+    `;
+    board.appendChild(row);
+  });
+}
+
+function resetAll() {
+  groups = []; recordings = []; reversed = []; scores = [];
+  recIndex = 0; totalRecs = 0; recPlan = [];
+  turnIndex = 0; gamePlan = [];
+  document.getElementById('groups-list').innerHTML = '';
+  addGroupField('گروه ۱');
+  addGroupField('گروه ۲');
+  showScreen('s-setup');
+}
+
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function setWaveform(id, active) {
+  const el = document.getElementById(id);
+  if (active) el.classList.remove('idle');
+  else el.classList.add('idle');
+}
+
+function togglePlay(audioId, btn) {
+  const audio = document.getElementById(audioId);
+  if (audio.paused) {
+    audio.play();
+    btn.textContent = '⏸';
+    audio.onended = () => { btn.textContent = '▶'; };
+  } else {
+    audio.pause();
+    btn.textContent = '▶';
+  }
+}
+</script>
+</body>
+</html>
